@@ -44,7 +44,7 @@ test("navigates, flips the developer ID and filters skills", async ({
     .getByRole("link", { name: "About" })
     .click();
   await expect(
-    page.getByRole("navigation").getByRole("link", { name: "About" }),
+    page.getByRole("navigation").locator('a[href="#about"]'),
   ).toHaveAttribute("aria-current", "location");
   const flip = page.getByRole("button", { name: "Show back of developer ID" });
   await flip.focus();
