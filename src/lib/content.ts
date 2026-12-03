@@ -75,7 +75,7 @@ export const projects: Project[] = [
     problem:
       "An original pixel-art platformer with animated obstacles, collectibles, and multiple levels.",
     contribution:
-      "Created original pixel art and animations, integrated the assets into Unity, and implemented player interactions and level progression.",
+      "I independently built the game from scratch, creating its pixel art and animations in Aseprite and implementing player interactions and level progression in Unity.",
     technologies: ["Unity", "Aseprite"],
     award:
       "First place · Virginia Regional Interactive Applications & Game Development competition",

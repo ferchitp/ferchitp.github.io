@@ -180,7 +180,7 @@ test("autoplays muted, offers sound and captions, and pauses offscreen", async (
   page,
 }) => {
   await page.goto("/");
-  const video = page.locator("video");
+  const video = page.locator(".hero video");
   const state = () =>
     video.evaluate((element) => {
       const player = element as HTMLVideoElement;
@@ -220,7 +220,7 @@ test("holds a video frame after playback and replays on request", async ({
   page,
 }) => {
   await page.goto("/");
-  const video = page.locator("video");
+  const video = page.locator(".hero video");
   await expect(video).toHaveClass(/ready/);
   await video.evaluate((element) => {
     const player = element as HTMLVideoElement;
@@ -240,7 +240,7 @@ test("uses the fallback for reduced motion and permits deliberate playback", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const fallback = page.locator(".hero-fallback");
-  const video = page.locator("video");
+  const video = page.locator(".hero video");
   await expect(fallback).toBeVisible();
   expect(
     await video.evaluate((element) => (element as HTMLVideoElement).paused),
@@ -255,7 +255,9 @@ test("uses MP4 if WebM fails and a still if both video sources fail", async ({
 }) => {
   await page.route("**/hero/flow-intro.webm", (route) => route.abort());
   await page.goto("/");
-  await expect(page.locator("video")).toHaveClass(/ready.*opaque-fallback/);
+  await expect(page.locator(".hero video")).toHaveClass(
+    /ready.*opaque-fallback/,
+  );
   await expect(page.locator(".hero-fallback")).toHaveCount(0);
 
   await page.route("**/hero/flow-intro.mp4", (route) => route.abort());
@@ -274,7 +276,10 @@ test("expands projects, checks research links and downloads the public résumé"
   await expect(
     projects.getByRole("button", { name: /HomeCrew/ }),
   ).toHaveAttribute("aria-expanded", "true");
-  const hokie = projects.getByRole("button", { name: /HokieAssist/ });
+  const hokie = projects.getByRole("button", {
+    name: "HokieAssist",
+    exact: true,
+  });
   await hokie.focus();
   await page.keyboard.press("Enter");
   await expect(hokie).toHaveAttribute("aria-expanded", "true");
@@ -283,7 +288,7 @@ test("expands projects, checks research links and downloads the public résumé"
   ).toHaveAttribute("aria-expanded", "false");
   await expect(
     projects
-      .getByRole("region", { name: /HokieAssist/ })
+      .getByRole("region", { name: "HokieAssist", exact: true })
       .getByRole("link", { name: "GitHub" }),
   ).toHaveAttribute("href", "https://github.com/ferchitp/HokieAssist");
   for (const [id, demo, repo, report] of [
@@ -325,6 +330,85 @@ test("expands projects, checks research links and downloads the public résumé"
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy email" }).click();
   await expect(page.locator(".copy-status")).toHaveText("Email copied.");
+});
+
+test("switches the project gallery and only plays the visible active preview", async ({
+  page,
+}) => {
+  await page.goto("/#projects");
+  const gallery = page.locator("#projects");
+  const homecrew = gallery.getByRole("button", { name: "HomeCrew" });
+  const hokie = gallery.getByRole("button", { name: "HokieAssist" });
+  const calc = gallery.getByRole("button", { name: "CalcGuard" });
+  const bakery = gallery.getByRole("button", { name: "Cinthia’s Bakery" });
+  await expect(homecrew).toHaveAttribute("aria-expanded", "true");
+  await hokie.click();
+  const preview = gallery.getByLabel("HokieAssist preview", { exact: true });
+  await preview.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      preview.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(false);
+  await gallery.getByRole("button", { name: "Watch Demo" }).click();
+  const dialog = gallery.getByRole("dialog", {
+    name: "HokieAssist walkthrough",
+  });
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(() =>
+      preview.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await calc.click();
+  await expect(hokie).toHaveAttribute("aria-expanded", "false");
+  const calcPanel = gallery.getByRole("region", { name: "CalcGuard" });
+  await calcPanel.getByRole("button", { name: "Safety Codes" }).click();
+  await expect(
+    calcPanel.getByText("Email contacts with location"),
+  ).toBeVisible();
+  await calcPanel.getByRole("button", { name: "Emergency Contacts" }).click();
+  await expect(calcPanel.getByText("contact@example.com")).toBeVisible();
+  await calcPanel.getByRole("button", { name: "Emergency Features" }).click();
+  await expect(calcPanel.getByText(/Simulation only/)).toBeVisible();
+  await bakery.focus();
+  await page.keyboard.press("Home");
+  await expect(homecrew).toBeFocused();
+  await expect(homecrew).toHaveAttribute("aria-expanded", "true");
+});
+
+test("keeps project media still under reduced motion until playback is requested", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#projects");
+  const gallery = page.locator("#projects");
+  await gallery.getByRole("button", { name: "Cinthia’s Bakery" }).click();
+  const preview = gallery.getByLabel("Cinthia’s Bakery gameplay", {
+    exact: true,
+  });
+  await preview.scrollIntoViewIfNeeded();
+  await expect(preview).toHaveAttribute(
+    "poster",
+    "/projects/bakery-storefront.webp",
+  );
+  await expect(preview).not.toHaveAttribute("src");
+  await gallery
+    .getByRole("button", { name: "Play Cinthia’s Bakery gameplay" })
+    .click();
+  await expect
+    .poll(() =>
+      preview.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(false);
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      preview.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(true);
 });
 
 test("presents both awards without motion and uses cards on small screens", async ({
