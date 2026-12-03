@@ -8,7 +8,8 @@ test("loads the portfolio and fits the viewport", async ({ page }) => {
     "Software Engineering & AI.",
   );
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(8);
-  await expect(page.locator(".hero-still")).toBeVisible();
+  await expect(page.locator(".hero-media video.ready")).toBeVisible();
+  await expect(page.locator(".hero-fallback")).toHaveCount(0);
   const fits = () =>
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   expect(await fits()).toBe(true);
@@ -31,10 +32,9 @@ test("navigates, flips the developer ID and filters skills", async ({
   if (isMobile) {
     const menu = page.getByRole("button", { name: "Menu" });
     await menu.click();
-    await expect(page.getByRole("button", { name: "Close", exact: true })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expect(
+      page.getByRole("button", { name: "Close", exact: true }),
+    ).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
     await menu.click();
@@ -68,29 +68,37 @@ test("navigates, flips the developer ID and filters skills", async ({
   ).toHaveAttribute("href", "#sentra");
 });
 
-test("plays the intro by request, pauses offscreen and exposes its transcript", async ({
+test("autoplays muted, offers sound and captions, and pauses offscreen", async ({
   page,
 }) => {
   await page.goto("/");
   const video = page.locator("video");
-  expect(await video.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(true);
+  const state = () =>
+    video.evaluate((element) => {
+      const player = element as HTMLVideoElement;
+      return { muted: player.muted, paused: player.paused };
+    });
+
+  await expect.poll(state).toEqual({ muted: true, paused: false });
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).currentTime),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.locator(".hero-fallback")).toHaveCount(0);
+  await page.getByRole("button", { name: "Play with sound" }).click();
+  await expect.poll(state).toEqual({ muted: false, paused: false });
   await page.getByRole("button", { name: "Mute", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Mute", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(state).toEqual({ muted: true, paused: false });
   await page.getByRole("button", { name: "Closed captions" }).click();
-  expect(await video.evaluate((element) => (element as HTMLVideoElement).textTracks[0].mode)).toBe(
-    "showing",
-  );
-  await page.getByRole("button", { name: "Play intro" }).click();
-  await expect(page.getByRole("button", { name: "Pause intro" })).toBeVisible();
-  await expect
-    .poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime))
-    .toBeGreaterThan(0.1);
+  expect(
+    await video.evaluate(
+      (element) => (element as HTMLVideoElement).textTracks[0].mode,
+    ),
+  ).toBe("showing");
+
   await page.locator("#research").scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => video.evaluate((element) => (element as HTMLVideoElement).paused))
-    .toBe(true);
+  await expect.poll(state).toEqual({ muted: true, paused: true });
   await expect(
     page.getByRole("button", { name: "Resume intro" }),
   ).toBeVisible();
@@ -98,6 +106,54 @@ test("plays the intro by request, pauses offscreen and exposes its transcript", 
   await expect(page.locator(".transcript")).toContainText(
     "I’m a computer science student at Virginia Tech",
   );
+});
+
+test("holds a video frame after playback and replays on request", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const video = page.locator("video");
+  await expect(video).toHaveClass(/ready/);
+  await video.evaluate((element) => {
+    const player = element as HTMLVideoElement;
+    player.currentTime = player.duration - 0.15;
+  });
+  const replay = page.getByRole("button", { name: "Replay intro" });
+  await expect(replay).toBeVisible();
+  await expect(video).toHaveClass(/ready/);
+  await expect(page.locator(".hero-fallback")).toHaveCount(0);
+  await replay.click();
+  await expect(page.getByRole("button", { name: "Pause intro" })).toBeVisible();
+});
+
+test("uses the fallback for reduced motion and permits deliberate playback", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const fallback = page.locator(".hero-fallback");
+  const video = page.locator("video");
+  await expect(fallback).toBeVisible();
+  expect(
+    await video.evaluate((element) => (element as HTMLVideoElement).paused),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Play intro", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause intro" })).toBeVisible();
+  await expect(fallback).toHaveCount(0);
+});
+
+test("uses MP4 if WebM fails and a still if both video sources fail", async ({
+  page,
+}) => {
+  await page.route("**/hero/flow-intro.webm", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("video")).toHaveClass(/ready.*opaque-fallback/);
+  await expect(page.locator(".hero-fallback")).toHaveCount(0);
+
+  await page.route("**/hero/flow-intro.mp4", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator(".hero-fallback")).toBeVisible();
+  await expect(page.getByText("Playback is unavailable.")).toBeVisible();
 });
 
 test("expands projects, checks research links and downloads the public résumé", async ({
