@@ -1,24 +1,36 @@
-# Cinthia Terceros — Personal Portfolio
+# Cinthia Terceros · portfolio
 
-A responsive personal portfolio made with HTML, CSS, and JavaScript. No frameworks or paid services needed.
+A static Next.js portfolio built with React, TypeScript, and Tailwind CSS.
 
-## Preview locally
+## Local preview
 
-Open `index.html` in a browser, or use the VS Code Live Server extension.
+Use Node.js 24 and npm.
 
-## Publish for free using GitHub Pages
+```sh
+npm ci
+npm run dev -- --port 3140
+```
 
-1. Log into GitHub as `ferchitp`.
-2. Create a **public** repository named `ferchitp.github.io` (if available).
-3. Upload **all four website files** (`index.html`, `style.css`, `script.js`, `resume.pdf`) to the root of that repository. `README.md` is optional.
-4. Open repository **Settings → Pages**. Under **Build and deployment**, select **Deploy from a branch**, branch `main`, folder `/(root)`, then save.
-5. Once GitHub reports the deployment is ready, visit `https://ferchitp.github.io/`.
+Open [http://127.0.0.1:3140](http://127.0.0.1:3140).
 
-You can alternatively publish from a repository with a different name; the URL would typically be `https://ferchitp.github.io/repository-name/`.
+## Verification
 
-## Before sharing
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm test
+```
 
-- Confirm that project descriptions, current roles, and links are accurate.
-- The `resume.pdf` file is public when deployed. Remove it or replace it if you don't want your phone number or email published.
-- If you edit your resume, replace `resume.pdf` and republish.
-- Add actual project screenshots and GitHub repo links later if you wish.
+The browser tests use the running local preview. To run against another local server, set `PLAYWRIGHT_BASE_URL`. To test with an existing Chrome installation, set `PLAYWRIGHT_CHROME_PATH` to its executable.
+
+`npm run build` writes the GitHub Pages-compatible static site to `out/`. The export includes `.nojekyll` and assumes the site is hosted at the root of the account’s GitHub Pages domain.
+
+## Content and assets
+
+- Profile, skills, projects, and experience are in [src/lib/content.ts](src/lib/content.ts). Research narratives and citation links are in [src/components/Research.tsx](src/components/Research.tsx).
+- The intro uses Cinthia’s approved clip and artwork. Its WebM adds a background alpha matte, and MP4 provides a compatible fallback. Both preserve the source’s 360-pixel frame height. Its captions and transcript use the words spoken in the supplied clip.
+- The HomeCrew preview is derived from the [project’s published media](https://github.com/ferchitp/homecrew/blob/main/docs/media/hero.png). The Sentra chart is from the [research repository](https://github.com/ferchitp/Sentra/blob/main/research/report/figures/02-owasp-metrics.svg). The Clariva image shows two figures from the [published research manuscript](https://clariva-lab.pages.dev/assets/clariva-manuscript.pdf).
+- Inter Tight, Instrument Serif, and JetBrains Mono are self-hosted. Their SIL Open Font License notices ship with the source packages and are available in [public/font-licenses](public/font-licenses).
+- The public résumé is a reviewed copy of the one-page résumé, with limited PDF metadata and normalized profile links.

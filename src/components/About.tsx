@@ -45,6 +45,7 @@ export function About() {
           aria-label={
             flipped ? "Show front of developer ID" : "Show back of developer ID"
           }
+          aria-describedby="developer-id-details"
           onClick={() => setFlipped(!flipped)}
         >
           <span className={"badge-inner" + (flipped ? " flipped" : "")}>
@@ -75,6 +76,11 @@ export function About() {
             </span>
           </span>
         </button>
+        <span id="developer-id-details" className="sr-only">
+          {flipped
+            ? "Research interests include trustworthy AI, software security and reliability, multimodal AI, and natural language processing."
+            : "Cinthia Terceros, Computer Science at Virginia Tech. Mathematics minor. Expected graduation May 2027."}
+        </span>
       </div>
     </section>
   );
