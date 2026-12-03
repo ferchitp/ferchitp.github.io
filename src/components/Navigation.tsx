@@ -15,16 +15,11 @@ export function Navigation() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
   const menu = useRef<HTMLButtonElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const sections = links.map(([id]) => document.getElementById(id));
     let frame = 0;
     const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (progress.current)
-        progress.current.style.transform =
-          "scaleX(" + (max > 0 ? window.scrollY / max : 0) + ")";
       let current = "";
       sections.forEach((section) => {
         if (
@@ -65,8 +60,7 @@ export function Navigation() {
       >
         <nav className="nav" aria-label="Main navigation">
           <a className="brand" href="#top" onClick={() => setOpen(false)}>
-            <span className="mark">CT</span>
-            <span>Cinthia Terceros</span>
+            Cinthia Terceros
           </a>
           <button
             ref={menu}
@@ -101,7 +95,6 @@ export function Navigation() {
             Résumé
           </a>
         </nav>
-        <span className="scroll-progress" ref={progress} aria-hidden="true" />
       </header>
     </>
   );
