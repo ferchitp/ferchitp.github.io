@@ -1,7 +1,27 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { skillGroups, skillProjects } from "@/lib/content";
+
+const skillMarks: Record<string, string> = {
+  Python: "python",
+  TypeScript: "typescript",
+  JavaScript: "javascript",
+  React: "react",
+  Flask: "flask",
+  Firebase: "firebase",
+  Swift: "swift",
+  SQLite: "sqlite",
+  "Next.js": "nextdotjs",
+  FastAPI: "fastapi",
+  "Google Cloud": "googlecloud",
+  Expo: "expo",
+  Unity: "unity",
+  Aseprite: "aseprite",
+  Jest: "jest",
+  "Hugging Face Transformers": "huggingface",
+};
 
 type Category = keyof typeof skillGroups;
 const categories = Object.keys(skillGroups) as Category[];
@@ -23,6 +43,7 @@ export function Skills() {
     (tile) => category === "All" || category === tile.category,
   );
   const selected = shown.find((tile) => tile.name === selectedName) ?? shown[0];
+  const mark = skillMarks[selected.name];
   const matches = skillProjects.filter((project) =>
     project.technologies.includes(selected.name),
   );
@@ -82,9 +103,19 @@ export function Skills() {
           aria-live="polite"
         >
           <p className="label">{selected.category}</p>
-          <p className="inspector-symbol" aria-hidden="true">
-            {selected.symbol}
-          </p>
+          {mark ? (
+            <Image
+              className="inspector-mark"
+              src={`/skill-marks/${mark}.svg`}
+              alt=""
+              width={28}
+              height={28}
+            />
+          ) : (
+            <p className="inspector-symbol" aria-hidden="true">
+              {selected.symbol}
+            </p>
+          )}
           <h3>{selected.name}</h3>
           {matches.length > 0 ? (
             <>
