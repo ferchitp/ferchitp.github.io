@@ -52,9 +52,7 @@ test("navigates, flips the developer ID and filters skills", async ({
   await expect(
     page.getByRole("button", { name: "Show front of developer ID" }),
   ).toBeFocused();
-  await expect(
-    page.getByText("Research interests", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("What I do", { exact: true })).toBeVisible();
 
   await page
     .getByRole("button", { name: "AI & development", exact: true })
@@ -66,6 +64,62 @@ test("navigates, flips the developer ID and filters skills", async ({
       .getByRole("complementary", { name: "Selected skill" })
       .getByRole("link", { name: "Sentra" }),
   ).toHaveAttribute("href", "#sentra");
+});
+
+test("settles the lanyard and flips the badge by pointer or touch", async ({
+  page,
+}) => {
+  await page.goto("/#about");
+  const stage = page.locator(".badge-stage");
+  const front = page.locator(".badge-front");
+  const back = page.locator(".badge-back");
+  const rig = page.locator(".badge-rig");
+  const flip = page.getByRole("button", { name: "Show back of developer ID" });
+  await expect(stage).toHaveClass(/badge-arrived/);
+  await expect(front).toHaveAttribute("aria-hidden", "false");
+  await expect(
+    page.getByRole("heading", { name: "Quick Facts" }),
+  ).toBeVisible();
+
+  if (
+    !(await page.evaluate(
+      () => matchMedia("(hover: hover) and (pointer: fine)").matches,
+    ))
+  ) {
+    await flip.tap();
+    await expect(back).toHaveAttribute("aria-hidden", "false");
+    await page
+      .getByRole("button", { name: "Show front of developer ID" })
+      .tap();
+  } else {
+    await flip.hover({ position: { x: 40, y: 120 } });
+    await expect(back).toHaveAttribute("aria-hidden", "false");
+    await expect
+      .poll(() =>
+        stage.evaluate((element) =>
+          element.style.getPropertyValue("--badge-lean"),
+        ),
+      )
+      .not.toBe("");
+    await expect(rig).toHaveCSS("transform-style", "preserve-3d");
+    await page.getByRole("heading", { name: "Quick Facts" }).hover();
+  }
+  await expect(front).toHaveAttribute("aria-hidden", "false");
+});
+
+test("skips the lanyard swing with reduced motion and still flips", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#about");
+  await expect(page.locator(".badge-stage")).not.toHaveClass(/badge-arrived/);
+  await expect(page.locator(".badge-rig")).toHaveCSS("transform", "none");
+  await page.getByRole("button", { name: "Show back of developer ID" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".badge-back")).toHaveAttribute(
+    "aria-hidden",
+    "false",
+  );
 });
 
 test("autoplays muted, offers sound and captions, and pauses offscreen", async ({
