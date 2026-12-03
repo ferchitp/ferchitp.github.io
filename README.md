@@ -1,8 +1,27 @@
-# Cinthia Terceros · portfolio
+# Cinthia Terceros
 
-A static Next.js portfolio built with React, TypeScript, and Tailwind CSS.
+**Software engineering and AI · Computer Science at Virginia Tech**
 
-## Local preview
+[**View my portfolio**](https://ferchitp.github.io/) · [Download my résumé](https://ferchitp.github.io/resume.pdf) · [LinkedIn](https://www.linkedin.com/in/cinthia-terceros26/)
+
+[![Portfolio homepage with the illustrated character and Software Engineering & AI headline](.github/portfolio-preview.webp)](https://ferchitp.github.io/)
+
+I’m a Virginia Tech computer science senior with a mathematics minor. My independent research explores AI-assisted software security and vision-language model reliability. I also build applications for campus accessibility, personal safety, and home inspections.
+
+### Selected work
+
+| Project | What I built or studied |
+| --- | --- |
+| [Sentra](https://github.com/ferchitp/Sentra) | A software security analyzer and an exploratory evaluation of Bandit, an LLM reviewer, and their combined results. |
+| [Clariva](https://github.com/ferchitp/clariva-showcase) | A study of how image degradation and misleading cues affect vision-language models, with an interactive research dashboard. |
+| [HomeCrew](https://github.com/ferchitp/homecrew) | A multimodal home inspection assistant that earned third place at the Google Developer Groups Virginia Tech Hackathon. |
+
+### How I built the site
+
+I built this portfolio with Next.js, React, TypeScript, and Tailwind CSS. The site runs as a static export on GitHub Pages. The introduction uses a captioned video with playback controls, and the developer ID, skill filters, and project gallery support keyboard navigation. The static export passed 15 Playwright tests across desktop, tablet, and mobile.
+
+<details>
+<summary>Development and asset credits</summary>
 
 Use Node.js 24 and npm.
 
@@ -11,9 +30,7 @@ npm ci
 npm run dev -- --port 3140
 ```
 
-Open [http://127.0.0.1:3140](http://127.0.0.1:3140).
-
-## Verification
+Open [the local preview](http://127.0.0.1:3140/).
 
 ```sh
 npm run lint
@@ -23,15 +40,8 @@ npx playwright install chromium
 npm test
 ```
 
-The browser tests use the running local preview. To run against another local server, set `PLAYWRIGHT_BASE_URL`. To test with an existing Chrome installation, set `PLAYWRIGHT_CHROME_PATH` to its executable.
+Keep the local preview running for the browser tests. Set `PLAYWRIGHT_BASE_URL` to test another server or `PLAYWRIGHT_CHROME_PATH` to use an installed Chrome executable. The GitHub Pages export is written to `out/` and includes `.nojekyll`.
 
-`npm run build` writes the GitHub Pages-compatible static site to `out/`. The export includes `.nojekyll` and assumes the site is hosted at the root of the account’s GitHub Pages domain.
+Portfolio content lives in [content.ts](src/lib/content.ts), with research details and sources in [Research.tsx](src/components/Research.tsx). Research and project imagery comes from the [Sentra report figure](https://github.com/ferchitp/Sentra/blob/main/research/report/figures/02-owasp-metrics.svg), [Clariva manuscript](https://clariva-lab.pages.dev/assets/clariva-manuscript.pdf), and [HomeCrew project media](https://github.com/ferchitp/homecrew/blob/main/docs/media/hero.png). The hero uses approved character artwork and the original recorded audio. See the [font licenses](public/font-licenses) and [Simple Icons license](public/skill-marks/LICENSE.txt) for third-party asset credits.
 
-## Content and assets
-
-- Profile, skills, projects, and experience are in [src/lib/content.ts](src/lib/content.ts). Research narratives and citation links are in [src/components/Research.tsx](src/components/Research.tsx).
-- The intro uses Cinthia’s approved clip and artwork. Its WebM adds a background alpha matte, and MP4 provides a compatible fallback. Both preserve the source’s 360-pixel frame height. Its captions and transcript use the words spoken in the supplied clip.
-- The HomeCrew preview is derived from the [project’s published media](https://github.com/ferchitp/homecrew/blob/main/docs/media/hero.png). The Sentra chart is from the [research repository](https://github.com/ferchitp/Sentra/blob/main/research/report/figures/02-owasp-metrics.svg). The Clariva image shows two figures from the [published research manuscript](https://clariva-lab.pages.dev/assets/clariva-manuscript.pdf).
-- Inter Tight, Instrument Serif, and JetBrains Mono are self-hosted. Their SIL Open Font License notices ship with the source packages and are available in [public/font-licenses](public/font-licenses).
-- Skill inspector icons come from [Simple Icons](https://simpleicons.org/) and include their [CC0 notice](public/skill-marks/LICENSE.txt). The technology marks identify the corresponding tools.
-- The public résumé is a reviewed copy of the one-page résumé, with limited PDF metadata and normalized profile links.
+</details>
