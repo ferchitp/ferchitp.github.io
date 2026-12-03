@@ -55,15 +55,69 @@ test("navigates, flips the developer ID and filters skills", async ({
   await expect(page.getByText("What I do", { exact: true })).toBeVisible();
 
   await page
-    .getByRole("button", { name: "AI & development", exact: true })
+    .getByRole("button", { name: "AI & Machine Learning", exact: true })
     .click();
-  await expect(page.getByRole("button", { name: /^Python,/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Python,/ })).toHaveAttribute(
+    "data-dimmed",
+    "true",
+  );
   await page.getByRole("button", { name: /^Bandit,/ }).click();
   await expect(
     page
       .getByRole("complementary", { name: "Selected skill" })
       .getByRole("link", { name: "Sentra" }),
   ).toHaveAttribute("href", "#sentra");
+});
+
+test("highlights skill families without moving tiles and previews skills on hover, focus and tap", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/#skills");
+  const tiles = page.locator(".skill-tile");
+  const positions = () =>
+    tiles.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const tile = node as HTMLElement;
+        return [tile.offsetTop, tile.offsetLeft];
+      }),
+    );
+  const original = await positions();
+  const filters = page.getByRole("group", {
+    name: "Highlight skills by family",
+  });
+  const backend = filters.getByRole("button", { name: "Backend & APIs" });
+  const python = page.getByRole("button", { name: /^Python,/ });
+  const fastapi = page.getByRole("button", { name: /^FastAPI,/ });
+  await backend.click();
+  await expect(python).toHaveAttribute("data-dimmed", "true");
+  await expect(fastapi).toHaveAttribute("data-dimmed", "false");
+  expect(await positions()).toEqual(original);
+  await backend.click();
+  await expect(
+    filters.getByRole("button", { name: "All", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(python).toHaveAttribute("data-dimmed", "false");
+
+  const preview = page.getByRole("complementary", { name: "Selected skill" });
+  const java = page.getByRole("button", { name: /^Java,/ });
+  if (isMobile) await java.tap();
+  else await java.hover();
+  await expect(preview.getByRole("heading", { name: "Java" })).toBeVisible();
+  await expect(preview.locator(".arriving img")).toHaveAttribute(
+    "src",
+    "/skill-marks/color/java.svg",
+  );
+  await expect(
+    preview.getByText("Listed in my technical skills."),
+  ).toBeVisible();
+  await fastapi.focus();
+  await expect(preview.getByRole("heading", { name: "FastAPI" })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "HomeCrew" })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Sentra" })).toHaveAttribute(
+    "href",
+    "#sentra",
+  );
 });
 
 test("settles the lanyard and flips the badge by pointer or touch", async ({
