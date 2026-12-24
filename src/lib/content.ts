@@ -100,6 +100,20 @@ export const education = [
 
 export const experience = [
   {
+    title: "Virginia Tech Astrobotics",
+    date: "December 2026 – Present",
+    role: "Robotics Software Developer",
+    description:
+      "Collaborate with a multidisciplinary engineering team developing autonomous robotic systems. Train in C++, ROS 2, Docker, and Git, with a focus on robotic control and distributed software architecture.",
+  },
+  {
+    title: "CS Careers · Virginia Tech",
+    date: "Fall 2026 – Present",
+    role: "Software Engineering Intern · Full-Stack Development",
+    description:
+      "Work with the web development team to plan a full-stack platform with public, member, and administrative portals. Review feature requirements and technical architecture for an application using React, TypeScript, NestJS, and PostgreSQL.",
+  },
+  {
     title: "Virginia Tech Department of Computer Science",
     date: "August 2026 – Present",
     role: "Student Office Assistant · Graduate Programs Office",
@@ -121,6 +135,15 @@ export const experience = [
       "Collaborated across Washington, DC and Berlin on engineering projects, including a presentation at the U.S. Embassy. Studied German through the Goethe-Institut.",
   },
 ];
+
+export const danceOfNations2026 = {
+  date: "November 2026",
+  title: "Dance of Nations",
+  role: "Cultural Showcase Performer",
+  description:
+    "Performed at Virginia Tech’s annual Dance of Nations, a cultural showcase organized by the Council of International Student Organizations (CISO) and Cranwell International Center.",
+  gallery: "https://news.vt.edu/articles/2026/11/sa-cranwell-dance-of-nations-gallery.html",
+};
 
 export const leadership = [
   {

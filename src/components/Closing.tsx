@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { awards, leadership, profile } from "@/lib/content";
+import { awards, danceOfNations2026, leadership, profile } from "@/lib/content";
 import { email } from "@/lib/contact";
 
 export function Leadership() {
@@ -18,6 +19,24 @@ export function Leadership() {
             Campus &amp; <em>community.</em>
           </h2>
         </div>
+        <article className="mb-12 grid gap-6 border-y border-[var(--line)] py-6 md:grid-cols-[1.05fr_1fr] md:items-center md:gap-10">
+          <Image
+            src="/community/dance-of-nations-2026.webp"
+            width={1080}
+            height={709}
+            alt="Two dancers in traditional dress perform together onstage at Dance of Nations"
+            className="h-auto w-full rounded-lg"
+          />
+          <div>
+            <p className="label mb-3">{danceOfNations2026.date}</p>
+            <h3>{danceOfNations2026.title}</h3>
+            <p className="timeline-role mt-3">{danceOfNations2026.role}</p>
+            <p>{danceOfNations2026.description}</p>
+            <div className="text-links">
+              <a href={danceOfNations2026.gallery}>View the Virginia Tech News photo gallery</a>
+            </div>
+          </div>
+        </article>
         <div className="leadership-grid">
           {leadership.map((item) => (
             <article key={item.title}>

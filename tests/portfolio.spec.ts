@@ -5,11 +5,15 @@ test("loads the portfolio and fits the viewport", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Software Engineering & AI.",
+    "Cinthia Terceros",
   );
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(8);
-  await expect(page.locator(".hero-media video.ready")).toBeVisible();
-  await expect(page.locator(".hero-fallback")).toHaveCount(0);
+  const hero = page.locator("#top");
+  await expect(hero.getByRole("link", { name: "View projects" })).toHaveAttribute(
+    "href",
+    "#projects",
+  );
+  await expect(hero.locator("video")).toHaveCount(0);
   const fits = () =>
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   expect(await fits()).toBe(true);
@@ -174,96 +178,6 @@ test("skips the lanyard swing with reduced motion and still flips", async ({
     "aria-hidden",
     "false",
   );
-});
-
-test("autoplays muted, offers sound and captions, and pauses offscreen", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const video = page.locator(".hero video");
-  const state = () =>
-    video.evaluate((element) => {
-      const player = element as HTMLVideoElement;
-      return { muted: player.muted, paused: player.paused };
-    });
-
-  await expect.poll(state).toEqual({ muted: true, paused: false });
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).currentTime),
-    )
-    .toBeGreaterThan(0);
-  await expect(page.locator(".hero-fallback")).toHaveCount(0);
-  await page.getByRole("button", { name: "Play with sound" }).click();
-  await expect.poll(state).toEqual({ muted: false, paused: false });
-  await page.getByRole("button", { name: "Mute", exact: true }).click();
-  await expect.poll(state).toEqual({ muted: true, paused: false });
-  await page.getByRole("button", { name: "Closed captions" }).click();
-  expect(
-    await video.evaluate(
-      (element) => (element as HTMLVideoElement).textTracks[0].mode,
-    ),
-  ).toBe("showing");
-
-  await page.locator("#research").scrollIntoViewIfNeeded();
-  await expect.poll(state).toEqual({ muted: true, paused: true });
-  await expect(
-    page.getByRole("button", { name: "Resume intro" }),
-  ).toBeVisible();
-  await page.locator(".transcript summary").click();
-  await expect(page.locator(".transcript")).toContainText(
-    "I’m a computer science student at Virginia Tech",
-  );
-});
-
-test("holds a video frame after playback and replays on request", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const video = page.locator(".hero video");
-  await expect(video).toHaveClass(/ready/);
-  await video.evaluate((element) => {
-    const player = element as HTMLVideoElement;
-    player.currentTime = player.duration - 0.15;
-  });
-  const replay = page.getByRole("button", { name: "Replay intro" });
-  await expect(replay).toBeVisible();
-  await expect(video).toHaveClass(/ready/);
-  await expect(page.locator(".hero-fallback")).toHaveCount(0);
-  await replay.click();
-  await expect(page.getByRole("button", { name: "Pause intro" })).toBeVisible();
-});
-
-test("uses the fallback for reduced motion and permits deliberate playback", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const fallback = page.locator(".hero-fallback");
-  const video = page.locator(".hero video");
-  await expect(fallback).toBeVisible();
-  expect(
-    await video.evaluate((element) => (element as HTMLVideoElement).paused),
-  ).toBe(true);
-  await page.getByRole("button", { name: "Play intro", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Pause intro" })).toBeVisible();
-  await expect(fallback).toHaveCount(0);
-});
-
-test("uses MP4 if WebM fails and a still if both video sources fail", async ({
-  page,
-}) => {
-  await page.route("**/hero/flow-intro.webm", (route) => route.abort());
-  await page.goto("/");
-  await expect(page.locator(".hero video")).toHaveClass(
-    /ready.*opaque-fallback/,
-  );
-  await expect(page.locator(".hero-fallback")).toHaveCount(0);
-
-  await page.route("**/hero/flow-intro.mp4", (route) => route.abort());
-  await page.reload();
-  await expect(page.locator(".hero-fallback")).toBeVisible();
-  await expect(page.getByText("Playback is unavailable.")).toBeVisible();
 });
 
 test("expands projects, checks research links and downloads the public résumé", async ({
