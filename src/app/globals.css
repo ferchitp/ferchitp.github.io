@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter-tight";
+@import "@fontsource/instrument-serif/latin-400.css";
 @import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "@fontsource-variable/jetbrains-mono";
 
@@ -195,56 +196,37 @@ em {
   display: none;
 }
 .hero {
+  display: grid;
+  align-items: center;
+  min-height: min(47rem, 90svh);
+  padding-block: 8rem 5rem;
+  text-align: center;
   background: var(--hero-paper);
   border-bottom: 1px solid var(--line);
-  padding-block: clamp(8.25rem, 14vw, 13rem) clamp(4rem, 9vw, 8rem);
 }
-.hero-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.38fr);
-  align-items: end;
-  gap: clamp(2.8rem, 6vw, 6.5rem);
-}
-.hero-copy h1 {
-  font-size: clamp(3.3rem, 8vw, 8.2rem);
-  margin-block: 0.8rem 1.1rem;
-}
-.hero-focus {
-  font-size: clamp(1.5rem, 3vw, 2.6rem);
-  font-weight: 585;
-  line-height: 1.15;
+.hero-layout h1 {
+  margin-block: 1.05rem 1.3rem;
+  font-family: var(--serif);
+  font-size: clamp(4.3rem, 12vw, 12rem);
+  font-weight: 400;
+  line-height: 0.85;
   letter-spacing: -0.035em;
 }
-.hero-summary {
-  max-width: 44ch;
+.hero-layout h1 em {
+  color: var(--navy);
+  letter-spacing: -0.035em;
+}
+.hero-focus {
   color: var(--secondary);
+  font-size: clamp(1.05rem, 1.6vw, 1.28rem);
+  line-height: 1.4;
 }
 .hero-actions {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin-top: 1.35rem;
-}
-.hero-highlights > a {
-  display: grid;
-  gap: 0.15rem;
-  border-top: 1px solid var(--line);
-  padding-block: 0.72rem;
-  text-decoration: none;
-}
-.hero-highlights > a:first-of-type {
-  margin-top: 0.7rem;
-}
-.hero-highlights strong {
-  font-weight: 650;
-}
-.hero-highlights span {
-  color: var(--secondary);
-  font-size: 0.88rem;
-}
-.hero-highlights a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  margin-top: 1.75rem;
 }
 .about {
   display: grid;
@@ -673,11 +655,14 @@ em {
     width: calc(100% - 2.2rem);
   }
   .hero {
-    padding-block: 7rem 3rem;
+    min-height: min(39rem, 88svh);
+    padding-block: 7rem 4rem;
   }
-  .hero-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.25rem;
+  .hero-layout h1 {
+    font-size: clamp(4.6rem, 13vw, 7rem);
+  }
+  .hero-layout h1 em {
+    display: block;
   }
 }
 @media (prefers-reduced-motion: reduce) {
